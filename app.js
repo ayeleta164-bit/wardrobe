@@ -66,7 +66,7 @@ const LT={source:'המקור',maybe:'נראה כמו המקור',similar:'דומ
 const ok=x=>(x.links||[]).filter(l=>/^https:\/\//.test(l.u));
 const an=(l,c='')=>`<a class="lk ${c}" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><bdi>${esc(l.t)}</bdi>${LT[l.k]?`<small>${LT[l.k]}</small>`:''}</a>`;
 const lks=x=>{const a=ok(x);return a.length?`<div class="lks">${a.map(l=>an(l)).join('')}</div>`:'<p class="s">עוד אין קישור לצילום הזה</p>'};
-const one=x=>{const l=ok(x).find(l=>l.k!='similar');return l?an({...l,k:'insta'},'sm'):''};
+const one=x=>{const l=ok(x).find(l=>l.k=='source'||l.k=='insta');return l?an({...l,k:'insta'},'sm'):''};
 const sc=x=>`<article><button class="ph" data-s="${esc(x.id)}" aria-label="${esc(x.text)}">${pic('img/t/'+x.id+'.jpg',x.text)}</button>${one(x)||who(x.who)}</article>`;
 const pc=(p,v=1)=>`<article class="c"><button class="ph" data-p="${esc(p.id)}" aria-label="${esc(p.name)}">${pic('img/p/'+p.id+'.jpg',p.name)}</button><h3>${esc(p.name)}</h3><p class="s">${esc(p.brand)}</p>${price(p)}${v?vote(p.id):''}</article>`;
 const cats=(all,a)=>`<div class="cats"><button data-o="" aria-pressed="${!openS1}">${all}</button>${a.map(k=>`<button data-o="${esc(k)}" aria-pressed="${openS1==k}">${esc(k)}</button>`).join('')}</div>`;
