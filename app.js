@@ -122,5 +122,9 @@ document.addEventListener('input',e=>{if(e.target.id=='nn'&&cur)set(cur,{n:e.tar
 addEventListener('popstate',e=>{if($('#dlg').open)$('#dlg').close();const t=e.state||{};nav(t.tab||'home',t.openS1)});
 $('#dlg').addEventListener('close',()=>{shut();if(tab=='mine')draw()});
 addEventListener('online',()=>tok&&start());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty&&tok){clearTimeout(timer);push()}}else if(tok&&!cur&&!$('#dlg').open&&!['gen','q'].includes(document.activeElement?.id))start()});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator){const W=navigator.serviceWorker;let had=!!W.controller,nw=false;
+// גרסה חדשה: טוענים מחדש כשלא באמצע משהו
+const fresh=()=>{if(nw&&!$('#dlg').open&&!cur&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)){nw=false;location.reload()}};
+W.addEventListener('controllerchange',()=>{if(had){nw=true;fresh()}had=true});$('#dlg').addEventListener('close',()=>setTimeout(fresh,300));
+W.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){r.update().catch(()=>{});fresh()}})).catch(()=>{})}
 draw();if(tok)start();
