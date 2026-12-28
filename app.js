@@ -62,15 +62,17 @@ const found=()=>{const ts=norm(q).split(/\s+/).filter(Boolean);return D.S.filter
 const pic=(p,a,c='')=>`<img class="${c}" data-src="${esc(p)}" alt="${esc(a)}">`;
 const price=p=>`<p class="pr"><span class="${p.old?'sale':''}">${nis(p.price)}</span>${p.old?`<s>${nis(p.old)}</s>`:''}</p>`;
 const txt=k=>{const x=fb(k);return[...x.r,x.n].filter(Boolean).join(' · ')};
-const inner=k=>`<div class="v"><button data-v="${esc(k)}" data-x="1" aria-label="אהבתי" aria-pressed="${fb(k).v==1}">${svg('<path d="M24 41C12 33 5 25 8 16c3-8 13-8 16 1 4-9 14-8 16 0 2 9-5 17-16 24z"/>')}</button><button data-v="${esc(k)}" data-x="-1" aria-label="לא בשבילי" aria-pressed="${fb(k).v==-1}">${ic('x')}</button><button class="lnk" data-n="${esc(k)}">${esc(txt(k))||'הערה'}</button></div>`;
+const two=k=>`<button data-v="${esc(k)}" data-x="1" aria-label="אהבתי" aria-pressed="${fb(k).v==1}">${svg('<path d="M24 41C12 33 5 25 8 16c3-8 13-8 16 1 4-9 14-8 16 0 2 9-5 17-16 24z"/>')}</button><button data-v="${esc(k)}" data-x="-1" aria-label="לא בשבילי" aria-pressed="${fb(k).v==-1}">${ic('x')}</button>`;
+const over=k=>`<div class="ov" data-ov="${esc(k)}">${two(k)}</div>`;
+const inner=k=>`<div class="v">${two(k)}<button class="lnk" data-n="${esc(k)}">${esc(txt(k))||'הערה'}</button></div>`;
 const vote=k=>`<div data-k="${esc(k)}">${inner(k)}</div>`;
 const LT={source:'המקור',maybe:'נראה כמו המקור',similar:'דומה, לא המקור',insta:''};
 const ok=x=>(x.links||[]).filter(l=>/^https:\/\//.test(l.u));
 const an=(l,c='')=>`<a class="lk ${c}" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><bdi>${esc(l.k=='insta'?'אינסטגרם':l.t)}</bdi>${LT[l.k]?`<small>${LT[l.k]}</small>`:''}</a>`;
 const lks=x=>{const a=ok(x);return a.length?`<div class="lks">${a.map(l=>an(l)).join('')}</div>`:'<p class="s">עוד אין קישור לצילום הזה</p>'};
 const one=x=>buy(x).map(l=>an(l,'sm')).join('');
-const sc=x=>`<article><button class="ph" data-s="${esc(x.id)}" aria-label="${esc(x.text)}">${pic('img/t/'+x.id+'.jpg',x.text)}</button>${one(x)}</article>`;
-const pc=(p,v=1)=>`<article class="c"><button class="ph" data-p="${esc(p.id)}" aria-label="${esc(p.name)}">${pic('img/p/'+p.id+'.jpg',p.name)}</button><h3>${esc(p.name)}</h3><p class="s">${esc(p.brand)}</p>${price(p)}${v&&/^https:\/\//.test(p.url)?`<a class="lk sm buy" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">לקנייה</a>`:''}${v?vote(p.id):''}</article>`;
+const sc=x=>`<article><div class="pw"><button class="ph" data-s="${esc(x.id)}" aria-label="${esc(x.text)}">${pic('img/t/'+x.id+'.jpg',x.text)}</button>${over(x.id)}</div>${one(x)}</article>`;
+const pc=(p,v=1)=>`<article class="c"><div class="pw"><button class="ph" data-p="${esc(p.id)}" aria-label="${esc(p.name)}">${pic('img/p/'+p.id+'.jpg',p.name)}</button>${v?over(p.id):''}</div><h3>${esc(p.name)}</h3><p class="s">${esc(p.brand)}</p>${price(p)}${v&&/^https:\/\//.test(p.url)?`<a class="lk sm buy" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">לקנייה</a>`:''}</article>`;
 const cats=(all,a)=>`<div class="cats"><button data-o="" aria-pressed="${!openS1}">${all}</button>${a.map(k=>`<button data-o="${esc(k)}" aria-pressed="${openS1==k}">${esc(k)}</button>`).join('')}</div>`;
 const buy=x=>ok(x).filter(l=>l.k!='insta');
 const go=(t,k='')=>{shut();history.pushState({tab:t,openS1:k},'');nav(t,k)};
@@ -90,7 +92,7 @@ h=`<section class="o"><h2><label for="gen">הערה כללית</label></h2><text
 $('#m').innerHTML=`<div class="bar"><button id="back">${ic('ch')}<span>חזרה</span></button><span id="st2"></span></div><div class="hd">${ic(Ic)}<h1>${esc(T)}</h1></div>`+h;hydrate($('#m'))}
 function connect(err=''){$('header').hidden=false;$('#m').innerHTML=`<div class="con"><h2>חיבור ראשוני</h2><p>פעם אחת בכל מכשיר. המפתח נשמר רק כאן.</p><label for="tk">מפתח גישה</label><input id="tk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="github_pat_…"><button class="pri" id="go">חיבור</button><p class="err" role="alert">${esc(err)}</p></div>`}
 async function start(){try{await load()}catch(e){if([401,403,404].includes(e.status)){const m=e.status==401?'המפתח לא תקין או שפג תוקפו.':'למפתח אין גישה למאגר wardrobe-data.';tok='';LS.s('token','');say('');connect(m)}else say(D?'לא מחובר, מוצג העותק האחרון':'אין חיבור')}}
-function refresh(k){document.querySelectorAll('[data-k]').forEach(e=>{if(e.dataset.k==k)e.innerHTML=inner(k)})}
+function refresh(k){document.querySelectorAll('[data-k]').forEach(e=>{if(e.dataset.k==k)e.innerHTML=inner(k)});document.querySelectorAll('[data-ov]').forEach(e=>{if(e.dataset.ov==k)e.innerHTML=two(k)})}
 function set(k,o){F[k]={...fb(k),...o,t:new Date().toISOString()};touch();refresh(k)}
 function why(k,focus){cur=k;const x=fb(k),w=$('#why'),d=$('#dlg');(d.open?d:document.body).append(w);w.hidden=false;const opts=[...new Set([...WHY[x.v],...x.r])];
 w.innerHTML=`<div class="wh"><b>${x.v==1?'מה אהבת?':x.v==-1?'למה לא?':'הערה'}</b><button id="done">סיום</button></div><div class="rs">${opts.map(r=>`<button data-r="${esc(r)}" aria-pressed="${x.r.includes(r)}">${esc(r)}</button>`).join('')}</div><textarea id="nn" rows="1" aria-label="הערה חופשית" placeholder="לכתוב במילים שלי…">${esc(x.n)}</textarea>`;if(focus)$('#nn').focus()}
@@ -113,7 +115,7 @@ if(s.h)go(s.h,s.g);else if(b.id=='back')history.state?.tab?history.back():nav('h
 else if(s.c){const x=$('#cols').scrollLeft;col=col==s.c?'':s.c;list();$('#cols').scrollLeft=x}else if(s.go){$('#dlg').close();if(tab!='home')history.pushState(null,'');tab='home';q=openS1='';col=CO[s.go]?s.go:'';sty=col?'':s.go;draw();scrollTo(0,0)}else if(b.id=='clr'){q=col=sty='';cop=false;draw()}
 else if(s.s||s.p){const l=[...(b.closest('.row')||$('#m')).querySelectorAll('.ph[data-s],.ph[data-p]')];album(l.map(e=>e.dataset.s?['s',shot(e.dataset.s)]:['p',by(e.dataset.p)]),l.indexOf(b))}
 else if(s.mv)slide(ai+ +s.mv,true);
-else if(s.v){const n=fb(s.v).v==s.x?0:+s.x;set(s.v,{v:n,r:n?[]:fb(s.v).r});n?why(s.v):shut()}
+else if(s.v){const n=fb(s.v).v==s.x?0:+s.x,quick=n>0&&b.closest('.ov');set(s.v,{v:n,r:n?[]:fb(s.v).r});n&&!quick?why(s.v):shut()}
 else if(s.n)why(s.n,true);else if(s.r){const r=fb(cur).r;set(cur,{r:r.includes(s.r)?r.filter(z=>z!=s.r):[...r,s.r]});b.setAttribute('aria-pressed',fb(cur).r.includes(s.r))}
 else if(b.id=='done')shut();else if(b.className=='x')$('#dlg').close();
 else if(b.id=='go'){tok=$('#tk').value.trim();if(tok){LS.s('token',tok);draw();start()}}
