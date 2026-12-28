@@ -1,4 +1,4 @@
-const C='wardrobe-shell-19',F=['./','app.css','app.js','glitter.webp','stars-l.svg','stars-r.svg','cover.svg','edge.svg'];
+const C='wardrobe-shell-20',F=['./','app.css','app.js','glitter.webp','stars-l.svg','stars-r.svg','cover.svg','edge.svg'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('wardrobe-shell-')&&n!=C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // תמיד בודקים מול השרת אם הקובץ השתנה; בלי רשת מוגש העותק השמור
